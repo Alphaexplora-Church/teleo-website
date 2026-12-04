@@ -38,7 +38,7 @@ export interface RecentActivityItem {
 export interface SettingsItem {
   id: string;
   label: string;
-  iconType: 'account' | 'security' | 'notifications' | 'help' | 'logout';
+  iconType: 'account' | 'events' | 'security' | 'notifications' | 'help' | 'logout';
   hasArrow?: boolean;
   destructive?: boolean;
 }

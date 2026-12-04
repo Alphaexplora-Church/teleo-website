@@ -183,6 +183,18 @@ export const mapContentFeedRecord = (record: ContentFeedRecord): FeedPostModel =
     startDate,
     createdAt: record.created_at,
     recurrenceLabel,
+    registration: isEvent
+      ? {
+        eventId: String(record.post_id),
+        isPaid: record.is_paid,
+        feeAmount: Number(record.fee_amount) || 0,
+        currency: record.currency || 'PHP',
+        paymentInstructions: record.payment_instructions?.trim() || undefined,
+        capacityLimit: record.capacity_limit,
+        isFull: record.is_full,
+        endDate,
+      }
+      : undefined,
   };
 };
 

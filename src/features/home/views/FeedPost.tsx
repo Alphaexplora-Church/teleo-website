@@ -1,10 +1,20 @@
 import React from 'react';
 import type { FeedPostModel } from '../models/homeTypes';
+import type { MyRegistration } from '../../events/models/registrationTypes';
+import FeedRegisterBar from '../../events/views/FeedRegisterBar';
 import PostTypeLabel from './PostTypeLabel';
 
-interface FeedPostProps { post: FeedPostModel; first?: boolean; onOpen: () => void; }
+interface FeedPostProps {
+  post: FeedPostModel;
+  first?: boolean;
+  onOpen: () => void;
+  /** Opens the event with its register sheet; without it the card has no Register strip. */
+  onRegister?: () => void;
+  registration?: MyRegistration;
+  isLoadingRegistrations?: boolean;
+}
 
-const FeedPost: React.FC<FeedPostProps> = ({ post, first, onOpen }) => (
+const FeedPost: React.FC<FeedPostProps> = ({ post, first, onOpen, onRegister, registration, isLoadingRegistrations = false }) => (
   <article className={`border-b border-[#ececec] px-5 pb-6 ${first ? 'pt-1' : 'pt-6'}`}>
     <div className="mb-4 flex items-center gap-3">
       {post.authorAvatarUrl
@@ -42,6 +52,16 @@ const FeedPost: React.FC<FeedPostProps> = ({ post, first, onOpen }) => (
         <img src={post.imageUrl} alt={post.imageAlt ?? ''} className="mt-2 h-42.5 w-full rounded-lg object-cover" />
       )}
     </button>
+    {post.registration && onRegister && (
+      <FeedRegisterBar
+        title={post.title}
+        info={post.registration}
+        registration={registration}
+        isLoadingRegistrations={isLoadingRegistrations}
+        onRegister={onRegister}
+        onOpen={onOpen}
+      />
+    )}
   </article>
 );
 
