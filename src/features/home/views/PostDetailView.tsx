@@ -1,21 +1,38 @@
 import React, { useEffect, useRef } from 'react';
 import type { FeedPostModel } from '../models/homeTypes';
+import type { MyRegistration } from '../../events/models/registrationTypes';
+import { slotsLabel } from '../../events/models/registrationCta';
+import EventRegistrationPanel from '../../events/views/EventRegistrationPanel';
 import PostTypeLabel from './PostTypeLabel';
 
 interface PostDetailViewProps {
   post: FeedPostModel;
   onClose: () => void;
+  registration?: MyRegistration;
+  isLoadingRegistrations: boolean;
+  onRegistrationsChanged: () => void;
+  /** Opened from the feed's Register button: open the register sheet. */
+  startRegistration?: boolean;
 }
 
 const SWIPE_THRESHOLD = 50;
 
-const PostDetailView: React.FC<PostDetailViewProps> = ({ post, onClose }) => {
+const PostDetailView: React.FC<PostDetailViewProps> = ({
+  post,
+  onClose,
+  registration,
+  isLoadingRegistrations,
+  onRegistrationsChanged,
+  startRegistration,
+}) => {
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
 
   useEffect(() => {
     // Escape mirrors the visible back control for keyboard accessibility.
-    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    // An open dialog (the register sheet) handles its own Escape.
+    const onKeyDown = (event: KeyboardEvent) =>
+      event.key === 'Escape' && !document.querySelector('dialog[open]') && onClose();
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
@@ -60,6 +77,7 @@ const PostDetailView: React.FC<PostDetailViewProps> = ({ post, onClose }) => {
   const hasParticipants = !isUnspecified(post.participants);
   const hasDressCode = !isUnspecified(post.dressCode);
   const hasEventInfo = hasSpeakers || hasParticipants || hasDressCode;
+  const slots = post.registration ? slotsLabel(post.registration) : null;
 
   return (
     <div
@@ -111,7 +129,11 @@ const PostDetailView: React.FC<PostDetailViewProps> = ({ post, onClose }) => {
                   )}
                 </div>
               </div>
-              <PostTypeLabel category={post.category} />
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <PostTypeLabel category={post.category} />
+                {/* The wireframe's "99/100": the feed only has the limit for now. */}
+                {slots && <span className="text-[10px] font-semibold text-[#1D4ED8]">{slots}</span>}
+              </div>
             </div>
 
             <h2 className="mt-4 text-[19px] font-bold leading-[25px]">{post.title}</h2>
@@ -229,13 +251,15 @@ const PostDetailView: React.FC<PostDetailViewProps> = ({ post, onClose }) => {
           </section>
         )}
 
-        {post.category === 'Events' && (
-          <button
-            type="button"
-            className="mt-7 w-full rounded-full bg-[#001739] py-3.5 text-[12px] font-bold text-white shadow-[0_4px_12px_rgba(0,23,57,0.22)] active:scale-[0.99]"
-          >
-            Register Now
-          </button>
+        {post.registration && (
+          <EventRegistrationPanel
+            post={post}
+            info={post.registration}
+            registration={registration}
+            isLoadingRegistrations={isLoadingRegistrations}
+            onRegistrationsChanged={onRegistrationsChanged}
+            startOpen={startRegistration}
+          />
         )}
       </article>
     </div>

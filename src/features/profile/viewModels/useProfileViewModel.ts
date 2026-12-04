@@ -21,6 +21,12 @@ const QUICK_ACTIONS: QuickActionItem[] = [
 
 const GENERAL_SETTINGS: SettingsItem[] = [
   {
+    id: 'general-events',
+    label: 'My Registered Events',
+    iconType: 'events',
+    hasArrow: true,
+  },
+  {
     id: 'general-1',
     label: 'Security & Privacy',
     iconType: 'security',
@@ -63,6 +69,8 @@ export interface ProfileViewModelOptions {
   onPrayers?: () => void;
   /** Optional callback invoked for History. */
   onHistory?: () => void;
+  /** Optional callback invoked for My Registered Events. */
+  onMyEvents?: () => void;
   /** Optional callback invoked for Services. */
   onServices?: () => void;
   /** Optional callback invoked for Back action. */
@@ -109,6 +117,7 @@ export const useProfileViewModel = ({
   onGiving,
   onPrayers,
   onHistory,
+  onMyEvents,
   onServices,
   onBack,
 }: ProfileViewModelOptions = {}): ProfileViewModelReturn => {
@@ -200,6 +209,8 @@ export const useProfileViewModel = ({
         await handleLogout();
       } else if (item.iconType === 'account') {
         onAccountInformation?.();
+      } else if (item.iconType === 'events') {
+        onMyEvents?.();
       } else if (item.iconType === 'security') {
         onSecurity?.();
       } else if (item.iconType === 'notifications') {
@@ -208,7 +219,7 @@ export const useProfileViewModel = ({
         onHelp?.();
       }
     },
-    [handleLogout, onAccountInformation, onSecurity, onNotifications, onHelp],
+    [handleLogout, onAccountInformation, onMyEvents, onSecurity, onNotifications, onHelp],
   );
 
   return {

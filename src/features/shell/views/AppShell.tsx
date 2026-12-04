@@ -41,6 +41,8 @@ import PublicProfileView from '../../profile/views/PublicProfileView';
 import ChurchProfileView from '../../profile/churchprofile/views/ChurchProfileView';
 import ChatView from '../../chat/views/ChatView';
 import DiscipleshipView from '../../discipleship/views/DiscipleshipView';
+import MyRegisteredEventsView from '../../events/views/MyRegisteredEventsView';
+import RegistrationDetailView from '../../events/views/RegistrationDetailView';
 
 const TAB_PAGES: Record<string, React.FC> = {
   home: HomeFeedView,
@@ -138,6 +140,8 @@ const AppShell: React.FC = () => {
     navigateToNotifications,
     navigateToHelp,
     navigateToHistory,
+    navigateToMyEvents,
+    viewingRegistrationId,
     navigateToChurchProfile,
     navigateToFriends,
     navigateToPublicProfile,
@@ -185,6 +189,7 @@ const AppShell: React.FC = () => {
     'booking-schedule',
     'friends',
     'public-profile',
+    'my-events',
   ].includes(activeTab);
 
   return (
@@ -236,6 +241,11 @@ const AppShell: React.FC = () => {
             )}
             {activeTab === 'history' && (
               <BackHeader title="History" onBack={navigateToProfile} />
+            )}
+            {activeTab === 'my-events' && (
+              viewingRegistrationId
+                ? <BackHeader title="Registration" onBack={navigateToMyEvents} />
+                : <BackHeader title="My Registered Events" onBack={navigateToProfile} />
             )}
             {activeTab === 'select-church' && (
               <BackHeader
@@ -348,6 +358,7 @@ const AppShell: React.FC = () => {
             onGiving={() => setActiveTab('giving')}
             onPrayers={() => setActiveTab('prayer-wall')}
             onHistory={navigateToHistory}
+            onMyEvents={navigateToMyEvents}
             onServices={() => setActiveTab('services')}
             onFriends={() => navigateToFriends('Teleo Friends')}
             onFollowing={() => navigateToFriends('Church Following')}
@@ -400,6 +411,10 @@ const AppShell: React.FC = () => {
           <HelpView />
         ) : activeTab === 'history' ? (
           <HistoryView />
+        ) : activeTab === 'my-events' ? (
+          viewingRegistrationId
+            ? <RegistrationDetailView key={viewingRegistrationId} registrationId={viewingRegistrationId} />
+            : <MyRegisteredEventsView />
         ) : activeTab === 'friends' ? (
           <FriendsView
             initialTab={friendsInitialTab}
