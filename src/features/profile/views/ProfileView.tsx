@@ -51,6 +51,13 @@ const SecurityIcon: React.FC = () => (
   </svg>
 );
 
+const CalendarIcon: React.FC = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M16 3v4M8 3v4M3 10h18" />
+  </svg>
+);
+
 const BellIcon: React.FC = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -84,6 +91,7 @@ const PersonIcon: React.FC = () => (
 // Icon Maps
 const SETTINGS_ICON_MAP: Record<SettingsItem['iconType'], React.ReactNode> = {
   account: <PersonIcon />,
+  events: <CalendarIcon />,
   security: <SecurityIcon />,
   notifications: <BellIcon />,
   help: <HelpIcon />,
@@ -189,6 +197,7 @@ export interface ProfileViewProps {
   onGiving?: () => void;
   onPrayers?: () => void;
   onHistory?: () => void;
+  onMyEvents?: () => void;
   onServices?: () => void;
   onFriends?: () => void;
   onFollowing?: () => void;
@@ -209,6 +218,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onGiving,
   onPrayers,
   onHistory,
+  onMyEvents,
   onServices,
   onFriends,
   onFollowing,
@@ -238,6 +248,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     onGiving,
     onPrayers,
     onHistory,
+    onMyEvents,
     onServices,
     onBack,
   });

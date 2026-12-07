@@ -36,7 +36,8 @@ export type ShellDestination =
   | 'booking'
   | 'booking-schedule'
   | 'friends'
-  | 'public-profile';
+  | 'public-profile'
+  | 'my-events';
 
 export interface DashboardViewModelReturn {
   activeTab: ShellDestination;
@@ -58,6 +59,9 @@ export interface DashboardViewModelReturn {
   navigateToNotifications: () => void;
   navigateToHelp: () => void;
   navigateToHistory: () => void;
+  navigateToMyEvents: () => void;
+  /** On /my-events/:registrationId, the registration being viewed. */
+  viewingRegistrationId: string | null;
   navigateToChurchProfile: (tab?: ChurchProfileTab, churchId?: string | number) => void;
   churchProfileTab: ChurchProfileTab;
   navigateToServices: () => void;
@@ -190,6 +194,13 @@ export const useShellViewModel = (): DashboardViewModelReturn => {
     setActiveTabState('history');
   }, []);
 
+  const navigateToMyEvents = useCallback(() => {
+    setActiveTabState('my-events');
+  }, [setActiveTabState]);
+
+  const viewingRegistrationId =
+    currentPath === 'my-events' ? location.pathname.split('/')[2] || null : null;
+
   const navigateToChurchProfile = useCallback(
     (tab?: ChurchProfileTab, churchId?: string | number) => {
       if (churchId !== undefined && churchId !== null) {
@@ -290,6 +301,8 @@ export const useShellViewModel = (): DashboardViewModelReturn => {
     navigateToNotifications,
     navigateToHelp,
     navigateToHistory,
+    navigateToMyEvents,
+    viewingRegistrationId,
     navigateToChurchProfile,
     churchProfileTab,
     navigateToServices,

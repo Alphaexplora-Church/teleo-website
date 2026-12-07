@@ -106,6 +106,8 @@ function App() {
           <Route path="/friends" element={<AppShell />} />
           <Route path="/public-profile" element={<AppShell />} />
           <Route path="/public-profile/:userId" element={<AppShell />} />
+          <Route path="/my-events" element={<AppShell />} />
+          <Route path="/my-events/:registrationId" element={<AppShell />} />
 
           {/* Prayer request composer */}
           <Route path="/prayer-request" element={<CreatePrayerView />} />

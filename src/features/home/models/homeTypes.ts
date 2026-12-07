@@ -44,6 +44,22 @@ export interface FeedPostModel {
   createdAt?: string;
   /** "Every Thursday", "Monthly on the 15th"; only on recurring posts. */
   recurrenceLabel?: string;
+  /** Registration details; only on events. */
+  registration?: EventRegistrationInfo;
+}
+
+/** What the register flow needs to know about an event (TLF-01, TLF-02). */
+export interface EventRegistrationInfo {
+  eventId: string;
+  isPaid: boolean;
+  feeAmount: number;
+  currency: string;
+  /** Where to send the payment (GCash number, bank account…). */
+  paymentInstructions?: string;
+  /** Null when the event takes any number of people. */
+  capacityLimit: number | null;
+  isFull: boolean;
+  endDate: string | null;
 }
 
 export interface ContentFeedMedia {
@@ -71,6 +87,8 @@ export interface ContentFeedRecord {
   currency: string;
   capacity_limit: number | null;
   is_full: boolean;
+  /** Not in v_church_feed yet; read when the view adds it. */
+  payment_instructions?: string | null;
   status: 'active';
   created_at: string;
   media: ContentFeedMedia[];
