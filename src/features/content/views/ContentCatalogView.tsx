@@ -70,7 +70,6 @@ const BookmarkIcon: React.FC = () => (
     isLoading,
     loadError,
     retry,
-    mostWatchedRail,
     continueRail,
     becauseYouWatchedRail,
     sundayServiceRail,
@@ -230,13 +229,6 @@ const BookmarkIcon: React.FC = () => (
         ) : (
           /* Standard Rails Default View */
           <>
-            {/* Most Watched from Church */}
-            <ContentSectionRail
-              title="Most Watched from Church"
-              seriesList={mostWatchedRail}
-              onViewSeries={(id) => navigate(`/content/${id}`)}
-            />
-
             {/* Continue Watching (automatically hides when empty) */}
             {continueRail && continueRail.length > 0 && (
               <ContentSectionRail

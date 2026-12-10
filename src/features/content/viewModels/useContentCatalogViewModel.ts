@@ -19,7 +19,6 @@ export const useContentCatalogViewModel = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [mostWatched, setMostWatched] = useState<ContentSeriesSummary[]>([]);
   const [becauseYouWatched, setBecauseYouWatched] = useState<ContentSeriesSummary[]>([]);
   const [inProgress, setInProgress] = useState<MemberJourneyProgress[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -57,10 +56,6 @@ export const useContentCatalogViewModel = () => {
   // the catalog: any of them failing must not blank the screen.
   useEffect(() => {
     let cancelled = false;
-
-    fetchRecommendedJourneys('most_watched')
-      .then((rows) => { if (!cancelled) setMostWatched(rows); })
-      .catch(() => undefined);
 
     fetchRecommendedJourneys('because_you_watched')
       .then((rows) => { if (!cancelled) setBecauseYouWatched(rows); })
@@ -114,11 +109,9 @@ export const useContentCatalogViewModel = () => {
     });
   }, [allSeries, searchResults, debouncedQuery, selectedCategory]);
 
-  // Specific Rails. The two personalized rows come straight from the API
-  // rather than being sliced out of the catalog, and the rails only render
-  // while nothing is filtered, so they are deliberately unfiltered here.
-  const mostWatchedRail = mostWatched;
-
+  // Specific Rails. The personalized row comes straight from the API rather
+  // than being sliced out of the catalog, and the rails only render while
+  // nothing is filtered, so it is deliberately unfiltered here.
   const becauseYouWatchedRail = becauseYouWatched;
 
   // The member journeys endpoint returns progress only, with no artwork or
@@ -200,10 +193,6 @@ export const useContentCatalogViewModel = () => {
     }
   }, [allSeries]);
 
-  const onViewAllMostWatched = useCallback(() => {
-    setSelectedCategory('all');
-  }, []);
-
   const onViewAllBecauseYouWatched = useCallback(() => {
     setSelectedCategory('all');
   }, []);
@@ -241,7 +230,6 @@ export const useContentCatalogViewModel = () => {
     retry: loadCatalog,
     filteredSeries,
     categories,
-    mostWatchedRail,
     continueRail,
     becauseYouWatchedRail,
     sundayServiceRail,
@@ -250,7 +238,6 @@ export const useContentCatalogViewModel = () => {
     generalRail,
     handleCategorySelect,
     handleBookmarkToggle,
-    onViewAllMostWatched,
     onViewAllBecauseYouWatched,
     onViewAllSundayService,
     onViewAllDevotional,
