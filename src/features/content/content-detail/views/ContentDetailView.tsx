@@ -72,6 +72,7 @@ export const ContentDetailView: React.FC = () => {
     retry,
     activeTab,
     hasProgress,
+    isJourneyCompleted,
     completedCount,
     totalCount,
     nextIncompletePartOrder,
@@ -108,6 +109,15 @@ export const ContentDetailView: React.FC = () => {
       </div>
     );
   }
+
+  const continueLabel = nextIncompletePartOrder
+    ? `Continue Reading: Chapter ${nextIncompletePartOrder}`
+    : 'Continue Reading';
+  const primaryActionLabel = isJourneyCompleted
+    ? 'Read Again'
+    : hasProgress
+      ? continueLabel
+      : 'Start Reading';
 
   if (loading || !detail) {
     return (
@@ -172,8 +182,10 @@ export const ContentDetailView: React.FC = () => {
             {hasProgress && detail.percent_complete !== undefined && (
               <div className="w-full mt-3 flex flex-col gap-1">
                 <div className="flex justify-between items-center text-xs font-semibold">
-                  <span className="text-[#1f2156]">
-                    {completedCount} of {totalCount} chapters completed
+                  <span className={isJourneyCompleted ? 'text-emerald-600' : 'text-[#1f2156]'}>
+                    {isJourneyCompleted
+                      ? `Journey completed · ${completedCount} of ${totalCount} chapters`
+                      : `${completedCount} of ${totalCount} chapters completed`}
                   </span>
                   <span className="text-[#336ef9]">{Math.round(detail.percent_complete)}%</span>
                 </div>
@@ -194,13 +206,7 @@ export const ContentDetailView: React.FC = () => {
                 className="w-full h-10 bg-[#1f2156] hover:bg-[#2c2f6d] active:scale-[0.98] transition-all duration-200 rounded-xl flex items-center justify-center gap-2 text-white font-medium text-sm shadow-sm cursor-pointer border-none"
               >
                 <ReadIcon />
-                <span>
-                  {hasProgress
-                    ? nextIncompletePartOrder
-                      ? `Continue Reading: Chapter ${nextIncompletePartOrder}`
-                      : 'Continue Reading'
-                    : 'Start Reading'}
-                </span>
+                <span>{primaryActionLabel}</span>
               </button>
             </div>
 
