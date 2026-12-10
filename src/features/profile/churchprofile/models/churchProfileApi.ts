@@ -79,6 +79,43 @@ export const leaveChurch = async (): Promise<LeaveChurchResponse> => {
   return response.json();
 };
 
+/** Follow state returned by POST / DELETE /api/churches/:id/follow */
+export interface FollowStatus {
+  is_following: boolean;
+  follower_count: number;
+}
+
+const setFollow = async (churchId: number, shouldFollow: boolean): Promise<FollowStatus> => {
+  const response = await fetch(`${API_BASE_URL}/api/churches/${churchId}/follow`, {
+    method: shouldFollow ? 'POST' : 'DELETE',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to ${shouldFollow ? 'follow' : 'unfollow'} church (${response.status})`);
+  }
+
+  const json: { data?: Partial<FollowStatus> } | null = await response.json().catch(() => null);
+  if (typeof json?.data?.is_following !== 'boolean') {
+    throw new Error('Unexpected follow response from the server.');
+  }
+
+  return { is_following: json.data.is_following, follower_count: json.data.follower_count ?? 0 };
+};
+
+/**
+ * Follows a church. Following one the user already follows also succeeds.
+ * POST /api/churches/:id/follow
+ */
+export const followChurch = (churchId: number): Promise<FollowStatus> => setFollow(churchId, true);
+
+/**
+ * Unfollows a church. Unfollowing one the user doesn't follow also succeeds.
+ * DELETE /api/churches/:id/follow
+ */
+export const unfollowChurch = (churchId: number): Promise<FollowStatus> => setFollow(churchId, false);
+
 import { mapContentFeedRecord } from '../../../home/models/homeApi';
 import type { FeedPostModel, ContentFeedRecord } from '../../../home/models/homeTypes';
 

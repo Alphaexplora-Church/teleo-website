@@ -97,6 +97,8 @@ const ChurchProfileView: React.FC<ChurchProfileViewProps> = ({
     isLoading,
     error,
     isFollowing,
+    isTogglingFollow,
+    actionError,
     isHomeChurch,
     isTogglingHome,
     confirmationModal,
@@ -259,11 +261,18 @@ const ChurchProfileView: React.FC<ChurchProfileViewProps> = ({
             <button
               type="button"
               onClick={requestFollowChurch}
-              className="flex-1 min-w-32.5 h-11 bg-white/10 outline-1 outline-white/30 backdrop-blur-md text-white rounded-full flex items-center justify-center text-sm font-bold tracking-wide hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
+              disabled={isTogglingFollow}
+              aria-busy={isTogglingFollow}
+              className="flex-1 min-w-32.5 h-11 bg-white/10 outline-1 outline-white/30 backdrop-blur-md text-white rounded-full flex items-center justify-center text-sm font-bold tracking-wide hover:bg-white/20 active:scale-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
             >
-              {isFollowing ? 'Following' : 'Follow Church'}
+              {isTogglingFollow ? <SpinnerIcon /> : isFollowing ? 'Following' : 'Follow Church'}
             </button>
           </div>
+          {actionError && (
+            <p role="alert" className="max-w-sm mx-auto text-center text-xs font-semibold text-white bg-red-500/80 rounded-xl px-3 py-2">
+              {actionError}
+            </p>
+          )}
         </div>
       </section>
 

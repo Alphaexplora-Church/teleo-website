@@ -11,6 +11,10 @@ export interface ChurchApiRecord {
   church_phone_num: string | null;
   logo_url: string | null;
   cover_photo_url: string | null;
+  /** Only on GET /api/churches/:id: whether the signed-in user follows this church. */
+  is_following?: boolean;
+  /** Only on GET /api/churches/:id. */
+  follower_count?: number;
 }
 
 /** Pagination metadata from the churches list endpoint. */

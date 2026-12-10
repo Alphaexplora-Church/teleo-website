@@ -18,7 +18,7 @@ const MOCK_SERVICES: ChurchService[] = [
   { id: 'svc-5', name: 'Dedication', subtitle: 'Commitment Rituals', image: 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=600&q=80' },
   { id: 'svc-6', name: 'Counseling', subtitle: 'Spiritual Guidance', image: 'https://images.unsplash.com/photo-1527689368864-3a821dbccc34?auto=format&fit=crop&w=600&q=80' },
 ];
-import { fetchChurchById, joinChurch, leaveChurch, fetchChurchContents } from '../models/churchProfileApi';
+import { fetchChurchById, joinChurch, leaveChurch, fetchChurchContents, followChurch, unfollowChurch } from '../models/churchProfileApi';
 import { fetchProfileSettingsView } from '../../models/profileApi';
 
 // ── Static tab definitions ────────────────────────────────────────────────────
@@ -73,6 +73,12 @@ export interface ChurchProfileViewModelReturn {
   /** Toggle the follow state directly. */
   toggleFollow: () => void;
 
+  /** Whether a follow/unfollow API call is in progress. */
+  isTogglingFollow: boolean;
+
+  /** Message for a failed follow or home church action, if any. */
+  actionError: string | null;
+
   /** Whether this church is set as the user's home church. */
   isHomeChurch: boolean;
 
@@ -124,6 +130,10 @@ export const useChurchProfileViewModel = (
 
   // ── Business state ────────────────────────────────────────────
   const [isFollowing, setIsFollowing] = useState(false);
+  const [isTogglingFollow, setIsTogglingFollow] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  // Set only when a real church loaded, so Follow never targets the placeholder church.
+  const [loadedChurchId, setLoadedChurchId] = useState<number | null>(null);
   const [isHomeChurch, setIsHomeChurch] = useState(false);
   const [isTogglingHome, setIsTogglingHome] = useState(false);
   const [activeTab, setActiveTab] = useState<ChurchProfileTab>(initialTab);
@@ -152,6 +162,8 @@ export const useChurchProfileViewModel = (
 
         if (!targetChurchId) {
           setChurch(DEFAULT_STATIC_CHURCH);
+          setLoadedChurchId(null);
+          setIsFollowing(false);
           setIsLoading(false);
           return;
         }
@@ -186,6 +198,8 @@ export const useChurchProfileViewModel = (
           events,
           services: MOCK_SERVICES,
         });
+        setLoadedChurchId(data.church_id);
+        setIsFollowing(data.is_following ?? false);
 
         const currentHomeChurchId =
           userHomeChurchId !== undefined ? userHomeChurchId : profile?.home_church_id;
@@ -200,6 +214,8 @@ export const useChurchProfileViewModel = (
       } catch (err) {
         console.error('Failed to fetch church details:', err);
         setChurch(DEFAULT_STATIC_CHURCH);
+        setLoadedChurchId(null);
+        setIsFollowing(false);
         setError(null);
       } finally {
         setIsLoading(false);
@@ -209,14 +225,29 @@ export const useChurchProfileViewModel = (
     load();
   }, [churchId, userHomeChurchId]);
 
-  const toggleFollow = useCallback(() => {
-    setIsFollowing((prev) => !prev);
-  }, []);
+  const toggleFollow = useCallback(async () => {
+    if (loadedChurchId === null || isTogglingFollow) return;
+
+    setIsTogglingFollow(true);
+    setActionError(null);
+    try {
+      const result = isFollowing ? await unfollowChurch(loadedChurchId) : await followChurch(loadedChurchId);
+      setIsFollowing(result.is_following);
+    } catch (err) {
+      console.error('Failed to toggle follow:', err);
+      setActionError(isFollowing
+        ? 'Could not unfollow this church. Please try again.'
+        : 'Could not follow this church. Please try again.');
+    } finally {
+      setIsTogglingFollow(false);
+    }
+  }, [isFollowing, isTogglingFollow, loadedChurchId]);
 
   const toggleHomeChurch = useCallback(async () => {
     if (!churchId || isTogglingHome) return;
 
     setIsTogglingHome(true);
+    setActionError(null);
     try {
       if (isHomeChurch) {
         await leaveChurch();
@@ -241,6 +272,7 @@ export const useChurchProfileViewModel = (
       }
     } catch (err) {
       console.error('Failed to toggle home church:', err);
+      setActionError('Could not update your home church. Please try again.');
     } finally {
       setIsTogglingHome(false);
     }
@@ -312,6 +344,8 @@ export const useChurchProfileViewModel = (
     error,
     isFollowing,
     toggleFollow,
+    isTogglingFollow,
+    actionError,
     isHomeChurch,
     toggleHomeChurch,
     isTogglingHome,
