@@ -5,6 +5,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ContentSeriesDetail, ContentSeriesSummary } from '../../models/contentTypes';
+import type { JourneyProgress } from '../../models/contentApi';
 import {
   fetchSeriesDetail,
   fetchJourneyProgress,
@@ -23,6 +24,7 @@ export interface ContentDetailViewModelReturn {
   retry: () => void;
   activeTab: ContentDetailTab;
   hasProgress: boolean;
+  isJourneyCompleted: boolean;
   completedCount: number;
   totalCount: number;
   nextIncompletePartOrder: number | null;
@@ -36,6 +38,16 @@ export interface ContentDetailViewModelReturn {
   handlePrimaryReadAction: () => void;
 }
 
+// Used only when the progress endpoint fails, so the screen still reflects
+// what the journey detail already knows about each Part.
+const fallbackProgressStatus = (
+  parts: ContentSeriesDetail['parts']
+): JourneyProgress['progress_status'] => {
+  const completed = parts.filter((p) => p.is_completed).length;
+  if (completed === 0) return 'not_started';
+  return completed === parts.length ? 'completed' : 'in_progress';
+};
+
 export const useContentDetailViewModel = (
   seriesId?: string
 ): ContentDetailViewModelReturn => {
@@ -48,6 +60,7 @@ export const useContentDetailViewModel = (
   const [relatedSeries, setRelatedSeries] = useState<ContentSeriesSummary[]>([]);
   const [reloadToken, setReloadToken] = useState(0);
   const [resumePartId, setResumePartId] = useState<string | null>(null);
+  const [progressStatus, setProgressStatus] = useState<JourneyProgress['progress_status']>('not_started');
 
   useEffect(() => {
     if (!seriesId) return;
@@ -71,14 +84,22 @@ export const useContentDetailViewModel = (
         ]);
         if (cancelled) return;
 
+        // Without the progress endpoint, every number comes from the parts'
+        // own is_completed flags so the count and the percentage agree.
+        const fallbackCompleted = series.parts.filter((p) => p.is_completed).length;
+        const fallbackPercent = series.parts.length > 0
+          ? Math.round((fallbackCompleted / series.parts.length) * 100)
+          : 0;
+
         setDetail({
           ...series,
           is_bookmarked: bookmarked,
-          completed_parts: progress?.completed_parts ?? series.parts.filter((p) => p.is_completed).length,
+          completed_parts: progress?.completed_parts ?? fallbackCompleted,
           total_parts: progress?.total_parts ?? series.parts.length,
-          percent_complete: progress?.percent_complete ?? 0,
+          percent_complete: progress?.percent_complete ?? fallbackPercent,
         });
         setResumePartId(progress?.resume_part_id ?? null);
+        setProgressStatus(progress?.progress_status ?? fallbackProgressStatus(series.parts));
         setLoading(false);
 
         void recordJourneyView(seriesId);
@@ -104,11 +125,11 @@ export const useContentDetailViewModel = (
     return () => { cancelled = true; };
   }, [seriesId, reloadToken]);
 
-  const hasProgress = useMemo(() => {
-    return Boolean(
-      detail?.percent_complete !== undefined && detail.percent_complete > 0
-    );
-  }, [detail]);
+  // A member who opened a Part but has not finished one is at 0% yet is
+  // already in progress, so "started" comes from the server's status, not
+  // from the percentage.
+  const hasProgress = progressStatus !== 'not_started';
+  const isJourneyCompleted = progressStatus === 'completed';
 
   const completedCount = useMemo(() => {
     if (!detail) return 0;
@@ -121,10 +142,12 @@ export const useContentDetailViewModel = (
   }, [detail]);
 
   const nextIncompletePartOrder = useMemo(() => {
-    if (!detail?.parts) return null;
-    const next = detail.parts.find((p) => !p.is_completed);
+    if (!detail?.parts || isJourneyCompleted) return null;
+    const next =
+      (resumePartId && detail.parts.find((p) => p.part_id === resumePartId))
+      || detail.parts.find((p) => !p.is_completed);
     return next ? next.part_order : null;
-  }, [detail]);
+  }, [detail, resumePartId, isJourneyCompleted]);
 
   const previewSnippet = useMemo(() => {
     if (!detail) return null;
@@ -183,6 +206,7 @@ export const useContentDetailViewModel = (
     retry: () => setReloadToken((token) => token + 1),
     activeTab,
     hasProgress,
+    isJourneyCompleted,
     completedCount,
     totalCount,
     nextIncompletePartOrder,
