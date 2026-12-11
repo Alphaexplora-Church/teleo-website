@@ -7,7 +7,8 @@ export type RecurrenceType = 'weekly' | 'monthly';
 export interface HeroSlide {
   id: string;
   kind: 'gospel' | 'event';
-  imageUrl: string;
+  /** Missing on an event without its own image: the slide shows no photo. */
+  imageUrl?: string;
   postId?: string;
   title?: string;
   location?: string;
@@ -110,8 +111,6 @@ export interface ContentFeedResponse {
 
 export const SERMON_IMAGE =
   'https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=85';
-export const EVENT_IMAGE =
-  'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=85';
 
 export const GOSPEL_SLIDE: HeroSlide = {
   id: 'gospel',

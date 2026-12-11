@@ -4,6 +4,7 @@ import type { MyRegistration } from '../../events/models/registrationTypes';
 import { slotsLabel } from '../../events/models/registrationCta';
 import EventRegistrationPanel from '../../events/views/EventRegistrationPanel';
 import PostTypeLabel from './PostTypeLabel';
+import PostImage from './PostImage';
 
 interface PostDetailViewProps {
   post: FeedPostModel;
@@ -142,9 +143,11 @@ const PostDetailView: React.FC<PostDetailViewProps> = ({
           </div>
         </div>
 
-        {post.imageUrl && (
-          <img src={post.imageUrl} alt={post.imageAlt ?? ''} className="mt-4 h-[235px] w-full rounded-xl object-cover" />
-        )}
+        <PostImage
+          src={post.imageUrl}
+          alt={post.imageAlt ?? ''}
+          className="mt-4 h-[235px] w-full rounded-xl object-cover"
+        />
 
         {hasEventDetails && (
           <section

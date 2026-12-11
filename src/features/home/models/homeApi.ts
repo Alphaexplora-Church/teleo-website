@@ -1,5 +1,4 @@
 import {
-  EVENT_IMAGE,
   GOSPEL_SLIDE,
   type ContentFeedRecord,
   type ContentFeedResponse,
@@ -231,7 +230,7 @@ export const toEventHeroSlide = (post: FeedPostModel): HeroSlide => {
     id: `event-${post.id}`,
     kind: 'event',
     postId: post.id,
-    imageUrl: post.imageUrl || EVENT_IMAGE,
+    imageUrl: post.imageUrl,
     title: post.title,
     location: post.location,
     month: date
