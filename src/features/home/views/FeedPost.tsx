@@ -3,6 +3,7 @@ import type { FeedPostModel } from '../models/homeTypes';
 import type { MyRegistration } from '../../events/models/registrationTypes';
 import FeedRegisterBar from '../../events/views/FeedRegisterBar';
 import PostTypeLabel from './PostTypeLabel';
+import PostImage from './PostImage';
 
 interface FeedPostProps {
   post: FeedPostModel;
@@ -48,9 +49,13 @@ const FeedPost: React.FC<FeedPostProps> = ({ post, first, onOpen, onRegister, re
       )}
       <p className="mt-1 text-[11px] leading-4.25">{post.body}</p>
       {post.schedule && <p className="mt-4 whitespace-pre-line text-[11px] leading-4.25">{post.schedule}</p>}
-      {post.imageUrl && (
-        <img src={post.imageUrl} alt={post.imageAlt ?? ''} className="mt-2 h-42.5 w-full rounded-lg object-cover" />
-      )}
+      <PostImage
+        src={post.imageUrl}
+        alt={post.imageAlt ?? ''}
+        loading="lazy"
+        decoding="async"
+        className="mt-2 h-42.5 w-full rounded-lg object-cover"
+      />
     </button>
     {post.registration && onRegister && (
       <FeedRegisterBar

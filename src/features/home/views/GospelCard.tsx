@@ -2,6 +2,7 @@ import React from 'react';
 import timeIcon from '../../../assets/icons/time icon.svg';
 import type { DailyGospel } from '../models/gospelTypes';
 import type { HeroSlide } from '../models/homeTypes';
+import PostImage from './PostImage';
 
 const Icon: React.FC<{ children: React.ReactNode; size?: number }> = ({
   children,
@@ -95,7 +96,7 @@ const GospelCard: React.FC<GospelCardProps> = ({
               aria-label={`Open ${slide.title ?? 'event'}`}
               className="absolute inset-0 z-10 cursor-pointer"
             />
-            <img
+            <PostImage
               src={slide.imageUrl}
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-center"
